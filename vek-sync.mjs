@@ -114,6 +114,20 @@ function shortenPath(p) {
 // servers added by `vek-sync add` need a transport and a client list, or sync skips them
 const ADD_CLIENTS = ['claude-desktop', 'cursor', 'vscode'];
 
+// Connectors answer status() and diff() in three different shapes. These read all of them the same way.
+function connState(conn, servers) {
+  const raw = conn.status();
+  let exists, path = '', count = 0;
+  if (Array.isArray(raw))            { count = raw.length; exists = count > 0; }
+  else if (raw && 'exists' in raw)   { return { exists: !!raw.exists, inSync: !!raw.inSync, path: raw.path ?? '', count: (raw.servers ?? []).length }; }
+  else if (raw && 'installed' in raw) { exists = !!raw.installed; path = raw.path ?? ''; count = (raw.servers ?? []).length; }
+  else                               { exists = false; }
+  let inSync = false;
+  if (exists && typeof conn.diff === 'function') { try { inSync = !diffChanged(conn.diff(servers, (k) => k)); } catch { inSync = false; } }
+  return { exists, inSync, path, count };
+}
+function diffChanged(d) { return !!(d && (d.changed || (d.add && d.add.length) || (d.remove && d.remove.length) || (d.change && d.change.length))); }
+
 const CONN_LABELS = {
   claudeDesktop: 'Claude Desktop',
   cursor:        'Cursor',
@@ -192,8 +206,8 @@ function cmdSync() {
         const label = CONN_LABELS[name] ?? name;
         if (dry) {
           if (typeof conn.diff === 'function') {
-            const result = conn.diff(resolved);
-            if (result.changed) { changed++; row(Y('\u25b2') + ' ' + W(label), Gr('would change')); }
+            const result = conn.diff(resolved.servers ?? {}, (k) => resolved.credentials?.[k] ?? k);
+            if (diffChanged(result)) { changed++; row(Y('\u25b2') + ' ' + W(label), Gr('would change')); }
             else { row(Gr('\u2013') + ' ' + Si(label), Gr('in sync')); }
           } else {
             const st = conn.status();
@@ -234,16 +248,17 @@ function cmdStatus() {
   const conns    = getConnectors();
   banner();
   const mcp = mcpfile.read(filePath);
+  const resolvedStatus = resolveObject(mcp);
   box('STATUS');
   row(Si('source'), Sk(shortenPath(filePath)));
   row(Si('servers'), W(String(Object.keys(mcp.servers ?? {}).length)));
   blank();
   for (const [name, conn] of Object.entries(conns)) {
     try {
-      const st    = conn.status();
+      const st    = connState(conn, resolvedStatus.servers ?? {});
       const label = CONN_LABELS[name] ?? name;
       const icon  = st.exists ? (st.inSync ? G('\u2713') : Y('\u25cb')) : Gr('\u2013');
-      row(icon + ' ' + (st.exists ? W(label) : Si(label)), st.exists ? Sk(shortenPath(st.path)) + (st.inSync ? Gr(' (in sync)') : Y(' (out of sync)')) : Gr('not configured'));
+      row(icon + ' ' + (st.exists ? W(label) : Si(label)), st.exists ? (st.path ? Sk(shortenPath(st.path)) : Gr(st.count + ' server(s)')) + (st.inSync ? Gr(' (in sync)') : Y(' (out of sync)')) : Gr('not configured'));
     } catch (err) { row(R('\u2717') + ' ' + W(CONN_LABELS[name] ?? name), R(err.message)); }
   }
   boxEnd();
@@ -260,11 +275,13 @@ function cmdDiff() {
     try {
       const label = CONN_LABELS[name] ?? name;
       if (typeof conn.diff === 'function') {
-        const result = conn.diff(resolved);
-        if (result.changed) {
+        const result = conn.diff(resolved.servers ?? {}, (k) => resolved.credentials?.[k] ?? k);
+        if (diffChanged(result)) {
           row(Y('\u25b2') + ' ' + W(label), Sk(shortenPath(result.path ?? '')));
-          if (result.added)   console.log('  ' + BAR + '    ' + G(`  +${result.added} server(s) to add`));
-          if (result.removed) console.log('  ' + BAR + '    ' + R(`  -${result.removed} server(s) to remove`));
+          const na = (result.add ?? []).length, nr = (result.remove ?? []).length, nc = (result.change ?? []).length;
+          if (na) console.log('  ' + BAR + '    ' + G(`  +${na} server(s) to add`));
+          if (nr) console.log('  ' + BAR + '    ' + R(`  -${nr} server(s) to remove`));
+          if (nc) console.log('  ' + BAR + '    ' + Y(`  ~${nc} server(s) to change`));
         } else { row(Gr('\u2013') + ' ' + Si(label), Gr('in sync')); }
       } else {
         const st = conn.status();
