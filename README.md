@@ -2,7 +2,6 @@
 
 > One config file. Every editor. Always in sync.
 
-https://medium.com/ai-in-plain-english/mcp-sync-one-config-file-to-rule-them-all-8fa0837fc4c8
 
 <img width="1111" height="570" alt="Screenshot 2026-12-15 134032" src="https://github.com/user-attachments/assets/7b791f2a-6cdf-43e1-9669-93c5742f73ee" />
 
