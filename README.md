@@ -1,4 +1,4 @@
-# vek-sync - v0.3.2
+# vek-sync - v0.3.3
 
 > One config file. Every editor. Always in sync.
 

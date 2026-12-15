@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [0.3.3] - 2026-12-15
+
+### Fixed
+- `vek-sync add` now writes servers that `vek-sync sync` can use. Before, an added server had no transport or editor list, so sync reported "synced 0 servers" and wrote nothing to Claude Desktop, Cursor or VS Code.
+- `vek-sync status`, `vek-sync diff` and `vek-sync sync --dry-run` now read every editor correctly. Before, `status` showed every editor as "not configured" and `diff` showed "in sync" even when an editor had drifted. `diff` now also lists servers to change, and editors that cannot be compared show as configured.
+- The package now includes the Apache-2.0 LICENSE file, and the README describes the dependencies accurately.
+
+---
+
 ## [0.3.2] - 2026-12-15
 
 ### Fixed
