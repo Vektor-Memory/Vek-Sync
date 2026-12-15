@@ -111,6 +111,9 @@ function shortenPath(p) {
   return p.startsWith(home) ? '~' + p.slice(home.length) : p;
 }
 
+// servers added by `vek-sync add` need a transport and a client list, or sync skips them
+const ADD_CLIENTS = ['claude-desktop', 'cursor', 'vscode'];
+
 const CONN_LABELS = {
   claudeDesktop: 'Claude Desktop',
   cursor:        'Cursor',
@@ -284,7 +287,7 @@ async function cmdAdd() {
   const mcp = mcpfile.read(filePath);
   if (urlArg) {
     mcp.servers = mcp.servers ?? {};
-    mcp.servers[name ?? urlArg] = { url: urlArg };
+    mcp.servers[name ?? urlArg] = { transport: 'http', url: urlArg, clients: ADD_CLIENTS };
     mcpfile.write(filePath, mcp);
     console.log('  ' + G('\u2713') + Gr('  Added HTTP server ') + W(name ?? urlArg) + Gr(' \u2192 ') + Sk(urlArg) + '\n');
     return;
@@ -294,7 +297,7 @@ async function cmdAdd() {
     if (!results.length) { console.log('  ' + Y('\u26a0') + Gr(`  No npm package found for "${name}"`) + '\n'); return; }
     const pkg = results[0];
     mcp.servers = mcp.servers ?? {};
-    mcp.servers[pkg.name] = { command: 'npx', args: ['-y', pkg.name] };
+    mcp.servers[pkg.name] = { transport: 'stdio', command: 'npx', args: ['-y', pkg.name], clients: ADD_CLIENTS };
     mcpfile.write(filePath, mcp);
     console.log('  ' + G('\u2713') + Gr('  Added ') + W(pkg.name) + Gr(' via npx') + '\n');
   } catch (err) {

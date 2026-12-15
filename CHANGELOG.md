@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 - Security: updated the `ws` package inside the terminal interface (a memory-exhaustion advisory, GHSA-37g9-w4hg-h9qr). `npm audit` now reports 0 issues.
+- `vek-sync add` now writes servers that `vek-sync sync` can use. Before, an added server had no transport or editor list, so sync reported "synced 0 servers" and wrote nothing to Claude Desktop, Cursor or VS Code.
 - The version number is read from `package.json`, so `--version`, the banner and the package always agree.
 
 ---
