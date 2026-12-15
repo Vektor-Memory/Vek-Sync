@@ -3,7 +3,8 @@
 > One config file. Every editor. Always in sync.
 
 
-<img width="1111" height="570" alt="Screenshot 2026-12-15 134032" src="https://github.com/user-attachments/assets/7b791f2a-6cdf-43e1-9669-93c5742f73ee" />
+<img width="1107" height="582" alt="Screenshot 2026-12-15 135955" src="https://github.com/user-attachments/assets/e135f68b-faec-4d01-af1d-9fa252653e21" />
+
 
 
 
