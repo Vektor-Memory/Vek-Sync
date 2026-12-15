@@ -7,7 +7,7 @@
 
 
 
-vek-sync is a zero-dependency CLI that keeps your MCP (Model Context Protocol) server configurations in sync across every AI editor — Claude Desktop, Cursor, VS Code, Windsurf, Claude Code, Cline, Roo Code, Gemini CLI, GitHub Copilot, Continue, and Codex. No account. No cloud. Just a single `.mcp.json` file and one command.
+vek-sync is a small CLI that keeps your MCP (Model Context Protocol) server configurations in sync across every AI editor — Claude Desktop, Cursor, VS Code, Windsurf, Claude Code, Cline, Roo Code, Gemini CLI, GitHub Copilot, Continue, and Codex. No account. No cloud. Just a single `.mcp.json` file and one command.
 
 Define your servers once. Push to every editor. Pull from any editor to bootstrap. Ping servers to verify they're alive. Share configs via URL. Store secrets safely in an encrypted local vault.
 
@@ -202,7 +202,7 @@ Connector names: `claudeDesktop`, `cursor`, `vscode`, `windsurf`, `claudeCode`, 
 
 ## Design
 
-- **Zero dependencies** — pure Node.js ESM, no npm install step, no native addons
+- **Light footprint** — pure Node.js ESM, no native addons; the interactive screen uses ink and react
 - **Secrets never in plaintext** — `vault:key-name` refs resolved at runtime, never written to editor configs as raw values
 - **Backup before write** — every sync backs up the target config to `~/.vek-sync/backups/<timestamp>/` first
 - **Non-destructive writes** — `sync` merges into existing editor configs, preserving all non-MCP keys
