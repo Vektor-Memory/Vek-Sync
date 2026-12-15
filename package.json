@@ -1,6 +1,6 @@
 {
   "name": "@vektormemory/vek-sync",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Portable MCP server config sync across Claude Desktop, Cursor, VS Code, Windsurf and more.",
   "type": "module",
   "bin": {

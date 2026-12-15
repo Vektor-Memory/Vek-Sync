@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [0.3.2] - 2026-12-15
+
+### Fixed
+- Security: updated the `ws` package inside the terminal interface (a memory-exhaustion advisory, GHSA-37g9-w4hg-h9qr). `npm audit` now reports 0 issues.
+- The version number is read from `package.json`, so `--version`, the banner and the package always agree.
+
+---
+
 ## [0.3.1] — 2026-06-15
 
 ### Added

@@ -24,7 +24,8 @@ const CONNECTORS = {
   cline, rooCode, gemini, copilot, continue: continue_, codex,
 };
 const CONNECTOR_NAMES = Object.keys(CONNECTORS);
-const VERSION         = '0.3.1';
+import { createRequire } from 'module';
+const VERSION         = createRequire(import.meta.url)('./package.json').version;   // one place for the version number
 
 const _ = {
   reset:  '\x1b[0m',  bold:   '\x1b[1m',
