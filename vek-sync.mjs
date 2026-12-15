@@ -122,8 +122,8 @@ function connState(conn, servers) {
   else if (raw && 'exists' in raw)   { return { exists: !!raw.exists, inSync: !!raw.inSync, path: raw.path ?? '', count: (raw.servers ?? []).length }; }
   else if (raw && 'installed' in raw) { exists = !!raw.installed; path = raw.path ?? ''; count = (raw.servers ?? []).length; }
   else                               { exists = false; }
-  let inSync = false;
-  if (exists && typeof conn.diff === 'function') { try { inSync = !diffChanged(conn.diff(servers, (k) => k)); } catch { inSync = false; } }
+  let inSync = null;   // null: this editor cannot compare, so say only that it is configured
+  if (exists && typeof conn.diff === 'function') { try { inSync = !diffChanged(conn.diff(servers, (k) => k)); } catch { inSync = null; } }
   return { exists, inSync, path, count };
 }
 function diffChanged(d) { return !!(d && (d.changed || (d.add && d.add.length) || (d.remove && d.remove.length) || (d.change && d.change.length))); }
@@ -257,8 +257,8 @@ function cmdStatus() {
     try {
       const st    = connState(conn, resolvedStatus.servers ?? {});
       const label = CONN_LABELS[name] ?? name;
-      const icon  = st.exists ? (st.inSync ? G('\u2713') : Y('\u25cb')) : Gr('\u2013');
-      row(icon + ' ' + (st.exists ? W(label) : Si(label)), st.exists ? (st.path ? Sk(shortenPath(st.path)) : Gr(st.count + ' server(s)')) + (st.inSync ? Gr(' (in sync)') : Y(' (out of sync)')) : Gr('not configured'));
+      const icon  = st.exists ? (st.inSync === false ? Y('\u25cb') : G('\u2713')) : Gr('\u2013');
+      row(icon + ' ' + (st.exists ? W(label) : Si(label)), st.exists ? (st.path ? Sk(shortenPath(st.path)) : Gr(st.count + ' server(s)')) + (st.inSync === true ? Gr(' (in sync)') : st.inSync === false ? Y(' (out of sync)') : Gr(' (configured)')) : Gr('not configured'));
     } catch (err) { row(R('\u2717') + ' ' + W(CONN_LABELS[name] ?? name), R(err.message)); }
   }
   boxEnd();
